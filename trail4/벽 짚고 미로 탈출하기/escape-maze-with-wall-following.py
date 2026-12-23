@@ -8,9 +8,6 @@ for i in range(1, N + 1):
         grid[i][j] = row[j - 1]
 
 # Please write your code here.
-dis = [0, -1, 0, 1]
-djs = [1, 0, -1, 0]
-
 # 반시계 회전
 def rotate(dir):
     return (dir + 1) % 4
@@ -29,18 +26,6 @@ def can_go(i, j):
         return False # 이동 불가
     return True # 이동 가능
 
-# Step 1: 바라보는 방향으로 이동 가능?
-def rotate_until_can_go(ci, cj, dir):
-    for _ in range(4):
-        di, dj = dis[dir], djs[dir]
-        ni, nj = ci + di, cj + dj
-
-        if can_go(ni, nj):
-            return (ni, nj, dir)
-        dir = rotate(dir)
-    
-    return "FAILURE"
-
 # Step 2-2: 오른쪽에 짚을 벽이 있는지
 def right_wall_check(ni, nj, dir):
     dis_wall = [1, 0, -1, 0]
@@ -55,38 +40,33 @@ def right_wall_check(ni, nj, dir):
     return False 
 
 # 현재 ci행 cj열, dir 방향을 바라보는 중
-# 결과값: (행, 열, 방향, 이동수, 종료 여부). 단 탈출실패는 FAILURE, 탈출성공은 SUCCESS로
+# 결과값: (행, 열, 방향, 이동수, 종료 여부).
 def action(ci, cj, dir, turns):
-    # print("Action Start: ", ci, cj, dir)
+    dis = [0, -1, 0, 1]
+    djs = [1, 0, -1, 0]
+
     # Step 1: 바라보는 방향으로 이동 가능?
-    result = rotate_until_can_go(ci, cj, dir)
-
-    if result == "FAILURE":
-        return (None, None, None, -1, True)
+    di, dj = dis[dir], djs[dir]
+    ni, nj = ci + di, cj + dj
     
-    turns += 1
-    ni, nj, dir = result 
-    # print("Step 1 완료: ", ni, nj, dir)
-
+    if not can_go(ni, nj):
+        return (ci, cj, rotate(dir), turns, False)
+    
     # Step 2: 바로 앞 확인
     ## 2-1: 바로 앞이 격자 밖인 경우
     if (not in_check(ni, nj)):
-        # print("Step 2-1 완료: ", ni, nj)
-        return (None, None, None, turns, True)
+        return (ni, nj, dir, turns + 1, True)
 
     ## 2-2: 해당 방향을 기준으로 오른쪽에 짚을 벽이 있는지 확인
     if right_wall_check(ni, nj, dir):
         # 있으면 ni, nj, dir로 이동
-        # print("Step 2-2 완료: ", ni, nj, dir)
-        return (ni, nj, dir, turns, False)
+        return (ni, nj, dir, turns + 1, False)
     
     ## 2-3: 오른쪽에 짚을 벽이 없으면, 시계방향으로 1번 회전 후 한번 더 이동
-    # print("오른쪽에 짚을 벽이 없음: ", ni, nj, dir)
     dir = clock_rotate(dir)
     ni, nj = ni + dis[dir], nj + djs[dir]
-    turns += 1
-    # print("Step 2-3 완료: ", ni, nj, dir)
-    return (ni, nj, dir, turns, False)
+
+    return (ni, nj, dir, turns + 2, False)
 
 def main():
     ci, cj, dir = x, y, 0
