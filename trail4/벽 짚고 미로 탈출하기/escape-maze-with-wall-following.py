@@ -40,8 +40,8 @@ def right_wall_check(ni, nj, dir):
     return False 
 
 # 현재 ci행 cj열, dir 방향을 바라보는 중
-# 결과값: (행, 열, 방향, 이동수, 종료 여부).
-def action(ci, cj, dir, turns):
+# 결과값: (행, 열, 방향, 추가 이동수).
+def action(ci, cj, dir):
     dis = [0, -1, 0, 1]
     djs = [1, 0, -1, 0]
 
@@ -50,23 +50,23 @@ def action(ci, cj, dir, turns):
     ni, nj = ci + di, cj + dj
     
     if not can_go(ni, nj):
-        return (ci, cj, rotate(dir), turns, False)
+        return (ci, cj, rotate(dir), 0)
     
     # Step 2: 바로 앞 확인
     ## 2-1: 바로 앞이 격자 밖인 경우
     if (not in_check(ni, nj)):
-        return (ni, nj, dir, turns + 1, True)
+        return (ni, nj, dir, 1)
 
     ## 2-2: 해당 방향을 기준으로 오른쪽에 짚을 벽이 있는지 확인
     if right_wall_check(ni, nj, dir):
         # 있으면 ni, nj, dir로 이동
-        return (ni, nj, dir, turns + 1, False)
+        return (ni, nj, dir, 1)
     
     ## 2-3: 오른쪽에 짚을 벽이 없으면, 시계방향으로 1번 회전 후 한번 더 이동
     dir = clock_rotate(dir)
     ni, nj = ni + dis[dir], nj + djs[dir]
 
-    return (ni, nj, dir, turns + 2, False)
+    return (ni, nj, dir, 2)
 
 def main():
     ci, cj, dir = x, y, 0
@@ -76,9 +76,12 @@ def main():
 
     while True:
         # print(f"{turns}번째 turn")
-        ci, cj, dir, turns, finished = action(ci, cj, dir, turns)
+        ci, cj, dir, add_turns = action(ci, cj, dir)
 
-        if finished:
+        turns += add_turns
+
+        # 격자 밖이면 성공
+        if not in_check(ci, cj):
             return turns
 
         # 이미 방문한 곳에 다시 도달하면 실패
