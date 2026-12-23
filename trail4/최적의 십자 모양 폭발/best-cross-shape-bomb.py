@@ -6,30 +6,16 @@ grid = [list(map(int, input().split())) for _ in range(n)]
 def in_check(x, y):
     return 0 <= x < n and 0 <= y < n
 
-# (1단계) temp1: 폭탄 터진 칸은 True, 안 터진 칸은 False
-def explode(x, y):
-    temp1 = [[False] * n for _ in range(n)] 
-    temp1[x][y] = True # 자기 자신은 터짐
+# 폭탄 터지면 True (x1, y1는 터진 곳/ x2, y2는 확인할 곳)
+def explode_check(x1, y1, x2, y2):
+    radius = grid[x1][y1]
+    check_1 = x1 == x2 and abs(y1 - y2) < radius
+    check_2 = y1 == y2 and abs(x1 - x2) < radius
+    return check_1 or check_2
 
-    radius = grid[x][y]
-
-    # 상하좌우
-    dxs = [-1, 0, 1, 0]
-    dys = [0, -1, 0, 1]
-
-    for k in range(1, radius):
-        for dx, dy in zip(dxs, dys):
-            nx, ny = x + k * dx, y + k * dy
-
-            if not in_check(nx, ny): 
-                continue
-            temp1[nx][ny] = True
-    
-    return temp1
-
-# (2단계) 중력에 따라 블록 떨어뜨림
-def gravity(temp1):
-    temp2 = [[None] * n for _ in range(n)]
+# (1단계) 중력에 따라 블록 떨어뜨림
+def gravity(ex, ey):
+    temp = [[None] * n for _ in range(n)]
 
     # 각 열에 대해
     for j in range(n):
@@ -37,14 +23,14 @@ def gravity(temp1):
         curr_row = n - 1
 
         for i in range(n - 1, -1, -1):
-            if (not temp1[i][j]):
-                temp2[curr_row][j] = grid[i][j]
+            if (not explode_check(ex, ey, i, j)):
+                temp[curr_row][j] = grid[i][j]
                 curr_row -= 1
 
-    return temp2
+    return temp
 
 # (3단계) 쌍 수 찾기
-def find_pairs(temp2):
+def find_pairs(temp):
     # 오른쪽 / 아래쪽이랑 값이 같은지 비교
     dxs = [0, 1]
     dys = [1, 0]
@@ -53,14 +39,14 @@ def find_pairs(temp2):
 
     for x in range(n):
         for y in range(n):
-            if temp2[x][y] is None:
+            if temp[x][y] is None:
                 continue
 
             for dx, dy in zip(dxs, dys):
                 nx, ny = x + dx, y + dy
                 if not in_check(nx, ny):
                     continue
-                if temp2[x][y] == temp2[nx][ny]:
+                if temp[x][y] == temp[nx][ny]:
                     count += 1
     
     return count
@@ -68,8 +54,7 @@ def find_pairs(temp2):
 
 # i행 j열을 선택해 터뜨림
 def explode_and_check(x, y):
-    temp1 = explode(x, y)
-    temp2 = gravity(temp1)
+    temp2 = gravity(x, y)
     count = find_pairs(temp2)
     return count
 
