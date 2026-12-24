@@ -1,11 +1,22 @@
 # Please write your code here.
 
+from queue import LifoQueue
+
 def in_check(x, y):
     return 1 <= x <= N and 1 <= y <= N
 
 def change_dir(dir):
     change_dict = {"L": "R", "R": "L", "U": "D", "D": "U"}
     return change_dict[dir]
+
+# 이미 구슬이 겹치는지 확인
+def marble_crash_check(temp, x, y, dir):
+    if temp[x][y] == "X":
+        return 
+    if temp[x][y] is not None:
+        temp[x][y] = "X"
+        return
+    temp[x][y] = dir
 
 # 처음에 사용할 배열 만들기
 def init_grid(x, y, d):
@@ -21,7 +32,7 @@ def move_marbles(grid):
     dxs = {"L": 0, "R": 0, "U": -1, "D": 1}
     dys = {"L": -1, "R": 1, "U": 0, "D": 0}
 
-    temp = [[list() for _ in range(N + 1)] for _ in range(N + 1)]
+    temp = [[None] * (N + 1) for _ in range(N + 1)]
 
     # 이동
     for cx in range(1, N + 1):
@@ -34,23 +45,17 @@ def move_marbles(grid):
 
             # 이동이 가능하다
             if in_check(nx, ny):
-                temp[nx][ny].append(dir)
+                marble_crash_check(temp, nx, ny, dir)
             # 벽을 친다
             else:
-                temp[cx][cy].append(change_dir(dir))
-    return temp
-
-# 충돌된 칸은 모두 제거
-def remove_duplicated(temp):
-    result = [[None] * (N + 1) for _ in range(N + 1)]
-
+                marble_crash_check(temp, cx, cy, change_dir(dir))
+    
+    # 충돌된 칸 None으로 복귀
     for i in range(1, N + 1):
         for j in range(1, N + 1):
-            if len(temp[i][j]) == 1:
-                marble = temp[i][j][0]
-                result[i][j] = marble
-
-    return result
+            if temp[i][j] == "X":
+                temp[i][j] = None 
+    return temp
 
 # 시행을 종료할지 판단
 def end_check(curr, visited):
@@ -62,7 +67,7 @@ def end_check(curr, visited):
         for j in range(1, N + 1):
             dir = curr[i][j]
             if dir is None:
-                visited_list.append("X")
+                visited_list.append("_")
             else:
                 visited_list.append(dir)
                 marbles_count += 1
@@ -86,8 +91,7 @@ def simulate(x, y, d):
     curr = init_grid(x, y, d)
 
     while True:
-        temp = move_marbles(curr)
-        curr = remove_duplicated(temp)
+        curr = move_marbles(curr)
         result = end_check(curr, visited)
 
         if result != -1:
