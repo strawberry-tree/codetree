@@ -8,10 +8,7 @@ for _ in range(n):
 
 # Please write your code here.
 def overlap_check(l1, r1, l2, r2):
-    check_a = (l1 <= r2) and (l2 <= r1)
-    check_b = (l2 <= r1) and (l1 <= r2)
-    return check_a or check_b # True면 겹침
-
+    return (l1 <= r2) and (l2 <= r1)
 chosen_lines = []
 
 def can_choose(i):
