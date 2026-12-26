@@ -3,20 +3,18 @@ num = list(map(int, input().split()))
 
 # Please write your code here.
 
-def jump(c_idx, num_jumps):
-    if c_idx >= (n - 1):
-       return num_jumps
+INF = float('inf')
+dp = [INF] * n
+dp[0] = 0
 
+for i in range(1, n):
+    for j in range(i):
+        if i <= j + num[j]:
+            dp[i] = min(dp[i], dp[j] + 1)
 
-    answer = float('inf')
-    for jump_dist in range(1, num[c_idx] + 1):
-        dest = c_idx + jump_dist
-        if dest <= n - 1:
-            answer = min(answer, jump(dest, num_jumps + 1))
-    return answer
+result = dp[-1]
 
-result = jump(0, 0)
-if result >= float('inf'):
+if result >= INF:
     print(-1)
 else:
     print(result)
