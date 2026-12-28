@@ -3,8 +3,6 @@ w, v = zip(*[tuple(map(int, input().split())) for _ in range(N)])
 w, v = list(w), list(v)
 
 # Please write your code here.
-MINF = -float('inf')
-
 dp = [0] * (M + 1)
 
 for i in range(N):
