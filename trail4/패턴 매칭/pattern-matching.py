@@ -23,6 +23,11 @@ p_list = [None] + p_list
 dp = [[False] * (M + 1) for _ in range(N + 1)]
 dp[0][0] = True
 
+for j in range(1, M + 1):
+    pattern = p_list[j]
+    if len(pattern) >= 2:
+        dp[0][j] = dp[0][j - 1]
+
 for i in range(1, N + 1):
     for j in range(1, M + 1):
         pattern = p_list[j]
