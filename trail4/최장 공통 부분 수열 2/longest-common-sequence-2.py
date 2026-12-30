@@ -19,19 +19,18 @@ for i in range(1, N + 1):
 # 맨 끝점에서 시작
 x = N
 y = M
+target = dp[N][M]   # 최장 공통 부분 수열의 길이
 letters = []
 
-while dp[x][y] > 0:
+while len(letters) < target:
     if A[x] == B[y]:
         letters.append(A[x])
         x -= 1
         y -= 1
+    elif dp[x - 1][y] >= dp[x][y - 1]:
+        x -= 1
     else:
-        # x == 0 or y == 0인 경우 dp[x][y] = 0이니까 문제될 게 없음.
-        if dp[x - 1][y] >= dp[x][y - 1]:
-            x -= 1
-        else:
-            y -= 1
+        y -= 1
 
 letters.reverse()
 answer = "".join(letters)
