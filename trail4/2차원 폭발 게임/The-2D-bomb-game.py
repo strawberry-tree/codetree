@@ -6,7 +6,7 @@ grid = [list(map(int, input().split())) for _ in range(n)]
 # Please write your code here.
 
 # 연속 숫자의 끝점을 판단한다. (끝점: 연속되는 숫자 마지막 idx + 1)
-def get_end_of_streak(start_i, j):
+def get_end_of_streak(start_i, j, grid):
     value = grid[start_i][j]
 
     # 도중에 틀린 숫자가 있는 경우, 해당 점은 끝점
@@ -26,7 +26,7 @@ def explode_check(grid):
     for j in range(n):
         start_idx = 0
         while start_idx < n:
-            end_idx = get_end_of_streak(start_idx, j)
+            end_idx = get_end_of_streak(start_idx, j, grid)
             if grid[start_idx][j] != 0 and end_idx - start_idx >= m:
                 for exp_idx in range(start_idx, end_idx):
                     temp[exp_idx][j] = 0
