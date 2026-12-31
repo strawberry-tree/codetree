@@ -10,39 +10,38 @@ commands = [c - 1 for c in commands]
 def in_check(x, y):
     return 0 <= x < n and 0 <= y < n
 
-# cx, cy 중심에서 폭탄이 터질 때, 터지는 위치의 값을 False로 설정해 반환
-def explode_check(cx, cy):
-    dxs = [-1, 0, 1, 0]
-    dys = [0, -1, 0, 1]
+# cx, cy에서 폭탄이 터질때, x, y도 터지는지 확인
+def explode_check(x, y, cx, cy, radius):
 
-    temp = [[False] * n for _ in range(n)]
-
-    max_radius = grid[cx][cy]
-
-    temp[cx][cy] = True
-
-    for radius in range(1, max_radius):
-        for dx, dy in zip(dxs, dys):
-            nx, ny = cx + radius * dx, cy + radius * dy
-
-            if in_check(nx, ny):
-                temp[nx][ny] = True
+    check1 = x == cx and abs(y - cy) < radius
+    check2 = y == cy and abs(x - cx) < radius
+    return check1 or check2
     
-    return temp
+
+# cx, cy 중심에서 폭탄이 터질 때, 터지는 위치의 값을 False로 설정해 반환
+def explode(cx, cy):
+    radius = grid[cx][cy]
+    for i in range(n):
+        for j in range(n):
+            if explode_check(i, j, cx, cy, radius):
+                grid[i][j] = 0
+
 
 # 터지는 위치를 고려해, 중력을 적용한 배열 반환
-def gravity_drop(temp):
+def gravity_drop():
     result = [[0] * n for _ in range(n)]
 
     for j in range(n):
         new_i = n - 1
         for i in range(n - 1, -1, -1):
-            if temp[i][j] is True:
+            if grid[i][j] == 0:
                 continue
             result[new_i][j] = grid[i][j]
             new_i -= 1
-    
-    return result
+
+    for i in range(n):
+        for j in range(n):
+            grid[i][j] = result[i][j]
 
 # 열 번호를 확인했을 때 어디 터뜨릴지 확인
 def bomb_location(y):
@@ -55,8 +54,9 @@ for y_loc in commands:
     x_loc = bomb_location(y_loc)
     if x_loc is None:
         continue
-    temp = explode_check(x_loc, y_loc)
-    grid = gravity_drop(temp)
+    explode(x_loc, y_loc)
+    gravity_drop()
+
 
 for i in range(n):
     for j in range(n):
