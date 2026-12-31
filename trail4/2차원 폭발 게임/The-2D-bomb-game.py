@@ -1,41 +1,39 @@
+from pickle import TRUE
+
 n, m, k = map(int, input().split())
 grid = [list(map(int, input().split())) for _ in range(n)]
 
 # Please write your code here.
 
+# 연속 숫자의 끝점을 판단한다. (끝점: 연속되는 숫자 마지막 idx + 1)
+def get_end_of_streak(start_i, j):
+    value = grid[start_i][j]
+
+    # 도중에 틀린 숫자가 있는 경우, 해당 점은 끝점
+    for i in range(start_i + 1, n):
+        if grid[i][j] != value:
+            return i
+    
+    # 끝까지 간 경우, 끝점은 n
+    return n
+
 # 터지는 폭탄이 있는 칸을 0으로 변경하여 반환한다.
+
 def explode_check(grid):
     temp = [row[:] for row in grid]
     exploded = False # 하나라도 터진 경우 True
 
     for j in range(n):
-        if grid[n-1][j] == 0:
-            continue
+        start_idx = 0
+        while start_idx < n:
+            end_idx = get_end_of_streak(start_idx, j)
+            if grid[start_idx][j] != 0 and end_idx - start_idx >= m:
+                for exp_idx in range(start_idx, end_idx):
+                    temp[exp_idx][j] = 0
+                exploded = True
+            start_idx = end_idx
 
-        curr_value = grid[n - 1][j]
-        streak = 1
-        streak_start = n - 1
-
-        for i in range(n - 2, -1, -1):
-            if grid[i][j] == 0:
-                break
-            if grid[i][j] == curr_value:
-                streak += 1
-            else:
-                # 일단 터뜨리고 (i + 1번째부터 i + 1 + m)
-                if curr_value != 0 and streak >= m:
-                    for k in range(streak):
-                        temp[streak_start - k][j] = 0
-                    exploded = True
-                # 초기화
-                curr_value = grid[i][j]
-                streak = 1
-                streak_start = i
-
-        if curr_value != 0 and streak >= m:
-            for k in range(streak):
-                temp[streak_start - k][j] = 0
-            exploded = True
+        
     return temp, exploded
 
 # 0인 칸을 무시하고 중력을 고려해 떨어뜨린다.
