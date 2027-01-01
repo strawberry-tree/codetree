@@ -1,13 +1,11 @@
 n, m, t, k = map(int, input().split())
 
 # 0: 비었음, 1 이상: 해당 구슬의 인덱스
-grid = [[[] for _ in range (n + 1)] for _ in range(n + 1)]
 dict = {}    
 
 for marble_index in range(m):
     ri, ci, di, vi = input().split()
     ri, ci, vi = map(int, [ri, ci, vi])
-    grid[ri][ci].append(marble_index + 1)
     dict[marble_index + 1] = [ri, ci, di, vi]
 
 # Please write your code here.
@@ -64,7 +62,7 @@ def move_all_marbles():
     for i in range(1, m + 1):
         move_marble(i, temp)
     leave_only_k(temp)
-    grid = temp
+
 
 for _ in range(t):
     move_all_marbles()
